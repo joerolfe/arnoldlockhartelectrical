@@ -17,7 +17,7 @@ type State = 'idle' | 'sending' | 'sent'
 
 export default function ContactForm() {
   const [state, setState] = useState<State>('idle')
-  const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', message: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', message: '', website: '' })
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm(p => ({ ...p, [e.target.name]: e.target.value }))
@@ -25,8 +25,18 @@ export default function ContactForm() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setState('sending')
-    await new Promise(r => setTimeout(r, 1200))
-    setState('sent')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!res.ok) throw new Error()
+      setState('sent')
+    } catch {
+      setState('idle')
+      alert('Sorry, something went wrong. Please call us on 07878 009694 or try again.')
+    }
   }
 
   if (state === 'sent') {
@@ -40,7 +50,7 @@ export default function ContactForm() {
         <h3 className="text-xl font-bold text-white mb-2">Message sent</h3>
         <p className="text-gray-400 text-sm mb-6">We&apos;ll get back to you within 24 hours.</p>
         <button
-          onClick={() => { setState('idle'); setForm({ name: '', email: '', phone: '', service: '', message: '' }) }}
+          onClick={() => { setState('idle'); setForm({ name: '', email: '', phone: '', service: '', message: '', website: '' }) }}
           className="text-red-500 text-sm font-medium hover:text-red-400 transition-colors"
         >
           Send another message
@@ -54,6 +64,7 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" onChange={onChange} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label className={labelClass}>Full Name <span className="text-red-500">*</span></label>
@@ -108,7 +119,7 @@ export default function ContactForm() {
           </>
         ) : 'Send Message'}
       </button>
-      <p className="text-gray-600 text-xs text-center">We&apos;ll respond within 24 hours. No spam, ever.</p>
+      <p className="text-gray-600 text-xs text-center">We&apos;ll respond within 24 hours. No spam, ever. <a href="/privacy" className="underline hover:text-gray-400">Privacy notice</a></p>
     </form>
   )
 }

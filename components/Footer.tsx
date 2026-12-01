@@ -145,6 +145,10 @@ export default function Footer() {
           </p>
           <p className="text-gray-600 text-xs">
             Branston, Burton-on-Trent · DE14
+            {' · '}
+            <Link href="/privacy" className="hover:text-red-500 transition-colors">Privacy</Link>
+            {' · '}
+            <Link href="/admin/login" className="hover:text-red-500 transition-colors">Staff login</Link>
           </p>
         </div>
       </div>
